@@ -1,0 +1,35 @@
+﻿# Alembic evidence - captured 2026-12-13T22:34:37+08:00
+# DATABASE_URL=postgresql+psycopg://***@***:5433/*** (masked); IAM_DB_SCHEMA=t2987_ev
+
+$ alembic upgrade head
+EXIT=0  elapsed=5.73s
+
+$ alembic current
+19f4150cdc4a (head)
+EXIT=0  elapsed=2.92s
+
+$ alembic check
+No new upgrade operations detected.
+EXIT=0  elapsed=13.95s
+
+$ python -c "select table_name from information_schema.tables where table_schema = 't2987_ev'"
+alembic_version
+auth_events
+orgs
+roles
+sites
+user_roles
+user_site_memberships
+users
+table_count = 8
+index_count = 31
+indexes: alembic_version_pkc, auth_events_pkey, ix_auth_events_actor_user_id, ix_auth_events_org_id, ix_auth_events_org_type_created, ix_auth_events_subject_user_id, ix_roles_org_id, ix_sites_org_id, ix_user_roles_expires_at, ix_user_roles_expiry_sweep, ix_user_roles_org_id, ix_user_roles_org_role_active, ix_user_roles_revoked_at, ix_user_roles_role_id, ix_user_roles_site_id, ix_user_roles_user_id, ix_user_site_memberships_org_id, ix_user_site_memberships_site_id, ix_user_site_memberships_user_id, ix_users_org_id, orgs_pkey, roles_pkey, sites_pkey, uq_roles_org_code, uq_sites_org_code, uq_user_roles_active_grant, uq_user_site_memberships_user_site, uq_users_org_email, user_roles_pkey, user_site_memberships_pkey, users_pkey
+
+$ alembic downgrade base
+EXIT=0  elapsed=6.91s
+
+$ alembic upgrade head
+EXIT=0  elapsed=6.24s
+
+$ cleanup: DROP SCHEMA t2987_ev CASCADE
+schema dropped, connection closed

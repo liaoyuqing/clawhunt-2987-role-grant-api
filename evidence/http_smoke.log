@@ -1,0 +1,18 @@
+﻿--- AC1: self assignment
+OK   grant own role to self: status=403 (expected 403) code=self_assignment_forbidden  # self_assignment_forbidden
+--- AC2: last sys_admin
+OK   revoke the last sys_admin: status=409 (expected 409) code=last_sys_admin  # last_sys_admin
+--- AC3: step-up for sys_admin
+OK   grant sys_admin without otp: status=401 (expected 401) code=step_up_required  # step_up_required
+OK   grant sys_admin with fresh otp (control): status=201 (expected 201)
+--- AC4: expiry sweep and token invalidation
+OK   grant 8-second front_desk grant: status=201 (expected 201)
+OK   old access token right after grant: status=401 (expected 401) code=token_revoked  # token_revoked
+OK   fresh token lists roles: status=200 count=3
+     waiting 9s for the grant to pass expires_at ...
+OK   sweeper: exit=0 revoked=1 interval_seconds=300 grant_matches=True
+OK   token issued before the sweep: status=401 (expected 401) code=token_revoked  # token_revoked
+OK   after sweep: status=200 roles=['sys_admin', 'hr_admin'] front_desk_gone=True
+OK   duplicate live grant: status=409 (expected 409) code=duplicate_grant  # duplicate_grant
+
+RESULT: PASS (0 failure(s))

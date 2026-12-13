@@ -1,0 +1,29 @@
+﻿# Expiry sweeper evidence - captured 2026-12-13T22:36:27+08:00
+# DATABASE_URL=postgresql+psycopg://***@***:5433/*** (masked); IAM_DB_SCHEMA=t2987_cli
+
+$ alembic upgrade head  -> EXIT=0
+
+seeded grant id=1ac55a81-a4e8-4f0d-81d7-ad0de8e0b893 expires_at=+6s user=dca4c7eb-2035-499e-9310-dd1a8407a9c0
+$ python -m app.tasks.expiry_scan --once   # run 1, grant still in the future, 2.78s, EXIT=0
+{"event": "expiry_scan", "grant_ids": [], "interval_seconds": 300, "revoked": 0, "scanned_at": "2026-12-13T14:36:35.326815+00:00"}
+
+waiting 7s so the grant passes expires_at ...
+$ python -m app.tasks.expiry_scan --once   # run 2, after expiry, 2.90s, EXIT=0
+{"event": "expiry_scan", "grant_ids": ["1ac55a81-a4e8-4f0d-81d7-ad0de8e0b893"], "interval_seconds": 300, "revoked": 1, "scanned_at": "2026-12-13T14:36:45.043785+00:00"}
+
+$ python -m app.tasks.expiry_scan --once   # run 3, immediately again (idempotent), 1.78s, EXIT=0
+{"event": "expiry_scan", "grant_ids": [], "interval_seconds": 300, "revoked": 0, "scanned_at": "2026-12-13T14:36:47.857875+00:00"}
+
+db state after sweeps:
+  user_roles.revoked_at = 2026-12-13 22:36:45.043785+08:00  revoked_by = None
+  users.token_version   = 2
+  auth_events: type=role_revoked role=front_desk cause=expired
+
+checks:
+  run1 revoked == 0                     : True
+  run2 revoked == 1                     : True
+  run2 grant_ids == [seeded grant]      : True
+  run3 revoked == 0 (idempotent)        : True
+  interval_seconds == 300               : True
+  token_version bumped by exactly 1     : True
+schema dropped
